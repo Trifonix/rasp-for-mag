@@ -12,6 +12,10 @@ let scheduleSemester = null;
 let scheduleSemester2 = null;
 let scheduleSemester3 = null;
 let currentSemesterView = null;
+let phoenixTimer = 0;
+let phoenixPhaseTimer = 0;
+let phoenixRunning = false;
+let phoenixPaused = false;
 
 table.style.display = "none";
 
@@ -33,10 +37,9 @@ Promise.all([
   });
 
   updateControlStyles();
-  renderTable(getMergedSchedules(), "today");
+  renderImportant();
 
   loader.style.display = "none";
-  table.style.display = "";
 })
 .catch(err => {
   loader.textContent = "Ошибка загрузки данных...";
@@ -129,7 +132,9 @@ function updateControlStyles() {
     );
 
     const view = label.dataset.view;
-    if (view === "today") {
+    if (view === "important") {
+      label.classList.add("control-important");
+    } else if (view === "today") {
       label.classList.add("control-today");
     } else if (view === "week") {
       label.classList.add("control-week");
@@ -251,7 +256,210 @@ function fitWeekToScreen() {
   }
 }
 
+function parsePairWindow(pairText, dayDate) {
+  const startOfDay = new Date(dayDate);
+  startOfDay.setHours(0, 0, 0, 0);
+  const endOfDay = new Date(dayDate);
+  endOfDay.setHours(23, 59, 59, 999);
+
+  const match = String(pairText || "").match(/(\d{2}):(\d{2})\s*[-–]\s*(\d{2}):(\d{2})/);
+  if (!match) {
+    return { start: startOfDay, end: endOfDay, allDay: true };
+  }
+
+  const start = new Date(dayDate);
+  start.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  const end = new Date(dayDate);
+  end.setHours(Number(match[3]), Number(match[4]), 0, 0);
+  return { start, end, allDay: false };
+}
+
+function findNearestLesson(schedule) {
+  const now = new Date();
+  let currentTimed = null;
+  let currentAllDay = null;
+  let upcoming = null;
+
+  for (const day of Object.keys(schedule || {})) {
+    const dayDate = parseDateObj(day);
+    if (!dayDate) continue;
+
+    for (const item of schedule[day]) {
+      const windowInfo = parsePairWindow(item["Пара"], dayDate);
+      const entry = { day, item, ...windowInfo };
+
+      if (now >= windowInfo.start && now <= windowInfo.end) {
+        if (windowInfo.allDay) {
+          if (!currentAllDay) currentAllDay = entry;
+        } else if (!currentTimed) {
+          currentTimed = entry;
+        }
+      } else if (windowInfo.start > now && !upcoming) {
+        upcoming = entry;
+      }
+    }
+  }
+
+  return currentTimed || currentAllDay || upcoming;
+}
+
+function formatCountdown(target, now) {
+  const diffMs = Math.max(0, target - now);
+  const totalMin = Math.round(diffMs / 60000);
+  if (totalMin < 1) return "меньше минуты";
+  if (totalMin < 60) return `${totalMin} мин`;
+  const hours = Math.floor(totalMin / 60);
+  const mins = totalMin % 60;
+  if (hours < 24) return mins ? `${hours} ч ${mins} мин` : `${hours} ч`;
+  const days = Math.floor(hours / 24);
+  return `${days} дн`;
+}
+
+function setImportantLink(url) {
+  const link = document.getElementById("important-link");
+  if (url) {
+    link.href = url;
+    link.hidden = false;
+  } else {
+    link.removeAttribute("href");
+    link.hidden = true;
+  }
+}
+
+function randomPhoenixDelay() {
+  return 5000 + Math.random() * 5000;
+}
+
+function clearPhoenixTimers() {
+  window.clearTimeout(phoenixTimer);
+  window.clearTimeout(phoenixPhaseTimer);
+  phoenixTimer = 0;
+  phoenixPhaseTimer = 0;
+}
+
+function resetPhoenixClasses(plaque) {
+  plaque.classList.remove("is-burning", "is-ash", "is-reborn");
+}
+
+function stopPhoenixCycle() {
+  const plaque = document.getElementById("important-plaque");
+  phoenixRunning = false;
+  clearPhoenixTimers();
+  if (plaque) resetPhoenixClasses(plaque);
+}
+
+function schedulePhoenixBurn() {
+  if (!phoenixRunning) return;
+  window.clearTimeout(phoenixTimer);
+  phoenixTimer = window.setTimeout(() => {
+    const plaque = document.getElementById("important-plaque");
+    if (!phoenixRunning || !plaque || plaque.hidden) return;
+    if (phoenixPaused || document.hidden) {
+      schedulePhoenixBurn();
+      return;
+    }
+    runPhoenixCycle(plaque);
+  }, randomPhoenixDelay());
+}
+
+function runPhoenixCycle(plaque) {
+  clearPhoenixTimers();
+  resetPhoenixClasses(plaque);
+  plaque.classList.add("is-burning");
+
+  phoenixPhaseTimer = window.setTimeout(() => {
+    if (!phoenixRunning) return;
+    plaque.classList.remove("is-burning");
+    plaque.classList.add("is-ash");
+
+    phoenixPhaseTimer = window.setTimeout(() => {
+      if (!phoenixRunning) return;
+      plaque.classList.remove("is-ash");
+      plaque.classList.add("is-reborn");
+
+      phoenixPhaseTimer = window.setTimeout(() => {
+        if (!phoenixRunning) return;
+        resetPhoenixClasses(plaque);
+        schedulePhoenixBurn();
+      }, 1200);
+    }, 1100);
+  }, 1800);
+}
+
+function startPhoenixCycle() {
+  const plaque = document.getElementById("important-plaque");
+  if (!plaque) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    stopPhoenixCycle();
+    return;
+  }
+  if (phoenixRunning) return;
+  phoenixRunning = true;
+  resetPhoenixClasses(plaque);
+  schedulePhoenixBurn();
+}
+
+function renderImportant() {
+  const plaque = document.getElementById("important-plaque");
+  const wrap = document.querySelector(".schedule-wrap");
+  plaque.hidden = false;
+  wrap.hidden = true;
+  table.style.display = "none";
+  applyViewLayout("important");
+  startPhoenixCycle();
+
+  const nearest = findNearestLesson(getMergedSchedules());
+  const kicker = document.getElementById("important-kicker");
+  const when = document.getElementById("important-when");
+  const discipline = document.getElementById("important-discipline");
+  const meta = document.getElementById("important-meta");
+
+  plaque.classList.toggle("is-live", false);
+  plaque.classList.toggle("is-soon", false);
+
+  if (!nearest) {
+    kicker.textContent = "Расписание";
+    when.textContent = "Ближайших занятий больше нет";
+    discipline.textContent = "Можно выдохнуть";
+    meta.textContent = "";
+    setImportantLink("");
+    return;
+  }
+
+  const now = new Date();
+  const isLive = now >= nearest.start && now <= nearest.end;
+  const sameDay = nearest.start.toDateString() === now.toDateString();
+  plaque.classList.toggle("is-live", isLive);
+  plaque.classList.toggle("is-soon", !isLive);
+
+  if (isLive && nearest.allDay) {
+    kicker.textContent = "Сейчас идёт";
+    when.textContent = nearest.day;
+  } else if (isLive) {
+    kicker.textContent = "Сейчас идёт";
+    when.textContent = `${nearest.item["Пара"]} · до ${nearest.end.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
+  } else if (sameDay) {
+    kicker.textContent = "Следующая пара";
+    when.textContent = `${nearest.item["Пара"]} · через ${formatCountdown(nearest.start, now)}`;
+  } else {
+    kicker.textContent = "Ближайшая пара";
+    when.textContent = `${nearest.day} · ${nearest.item["Пара"]}`;
+  }
+
+  discipline.textContent = nearest.item["Дисциплина"] || "";
+  meta.textContent = [nearest.item["Вид занятий"], nearest.item["Преподаватель"]]
+    .filter(Boolean)
+    .join(" · ");
+  setImportantLink(nearest.item["Ссылка"] || "");
+}
+
 function renderTable(scheduleData, filter = "today") {
+  const plaque = document.getElementById("important-plaque");
+  const wrap = document.querySelector(".schedule-wrap");
+  stopPhoenixCycle();
+  plaque.hidden = true;
+  wrap.hidden = false;
+  table.style.display = "";
   tbody.innerHTML = "";
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -375,6 +583,10 @@ function highlightCurrentLesson() {
 
 document.querySelectorAll('input[name="view"]').forEach((radio) => {
   radio.addEventListener("change", () => {
+    if (radio.value === "important") {
+      renderImportant();
+      return;
+    }
     const schedule = getScheduleByView(radio.value);
     if (schedule) {
       renderTable(schedule, radio.value);
@@ -384,7 +596,16 @@ document.querySelectorAll('input[name="view"]').forEach((radio) => {
   });
 });
 
-setInterval(highlightCurrentLesson, 30000);
+function refreshLiveViews() {
+  const importantChecked = document.querySelector('input[name="view"][value="important"]')?.checked;
+  if (importantChecked) {
+    renderImportant();
+    return;
+  }
+  highlightCurrentLesson();
+}
+
+setInterval(refreshLiveViews, 15000);
 
 let fitWeekTimer = 0;
 window.addEventListener("resize", () => {
@@ -393,4 +614,21 @@ window.addEventListener("resize", () => {
 });
 window.addEventListener("orientationchange", () => {
   window.setTimeout(fitWeekToScreen, 160);
+});
+
+const importantPlaque = document.getElementById("important-plaque");
+importantPlaque.addEventListener("pointerenter", () => {
+  phoenixPaused = true;
+});
+importantPlaque.addEventListener("pointerleave", () => {
+  phoenixPaused = false;
+});
+importantPlaque.addEventListener("focusin", () => {
+  phoenixPaused = true;
+});
+importantPlaque.addEventListener("focusout", () => {
+  phoenixPaused = false;
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && phoenixRunning) schedulePhoenixBurn();
 });

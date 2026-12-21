@@ -25,12 +25,27 @@
   <h3>2 курс ОФО маг-р 12-25 РПм Программная инженерия</h3>
 
   <div class="controls">
-    <label class="control-btn" data-view="today"><input type="radio" name="view" value="today" checked /> Сегодня</label>
+    <label class="control-btn" data-view="important"><input type="radio" name="view" value="important" checked /> ВАЖНО</label>
+    <label class="control-btn" data-view="today"><input type="radio" name="view" value="today" /> Сегодня</label>
     <label class="control-btn" data-view="week"><input type="radio" name="view" value="week" /> Эта неделя</label>
     <label class="control-btn" data-view="semester3"><input type="radio" name="view" value="semester3" /> Семестр 3</label>
     <label class="control-btn" data-view="semester2"><input type="radio" name="view" value="semester2" /> Семестр 2</label>
     <label class="control-btn" data-view="semester"><input type="radio" name="view" value="semester" /> Семестр 1</label>
   </div>
+
+  <section id="important-plaque" class="important-plaque" hidden aria-live="polite">
+    <div class="fire-embers" aria-hidden="true"></div>
+    <div class="plaque-burn-front" aria-hidden="true"></div>
+    <div class="plaque-ash" aria-hidden="true"></div>
+    <div class="plaque-phoenix" aria-hidden="true"></div>
+    <div class="plaque-body">
+      <p class="important-kicker" id="important-kicker">Ближайшая пара</p>
+      <p class="important-when" id="important-when"></p>
+      <h2 class="important-discipline" id="important-discipline"></h2>
+      <p class="important-meta" id="important-meta"></p>
+      <a class="important-link" id="important-link" href="#" target="_blank" rel="noopener noreferrer">Открыть занятие</a>
+    </div>
+  </section>
 
   <div class="schedule-wrap">
     <table class="schedule-table">

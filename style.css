@@ -226,6 +226,25 @@ tr.lesson-row td.cell-link {
   box-shadow: 0 0 0 2px #333;
 }
 
+.controls label.control-important:has(input:checked) {
+  box-shadow:
+    0 0 0 2px #3e1a00,
+    0 0 22px rgba(255, 109, 0, 0.85);
+}
+
+.controls label.control-important {
+  background:
+    linear-gradient(180deg, #ff6a00 0%, #d32f2f 55%, #7f0000 100%);
+  color: #fff8e1;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 8px rgba(255, 236, 179, 0.7);
+  box-shadow:
+    0 0 0 1px rgba(255, 171, 64, 0.55),
+    0 0 16px rgba(255, 87, 34, 0.55);
+  animation: fire-btn 1.6s ease-in-out infinite;
+}
+
 .controls label.control-today {
   background-color: #7b1fa2;
   color: #f3e5f5;
@@ -293,6 +312,356 @@ tr.lesson-row.active {
   font-weight: bold;
 }
 
+.important-plaque {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0.2rem 0 0.8rem;
+  padding: 1.15rem 1.15rem 1.25rem;
+  border-radius: 18px;
+  color: #fff8e1;
+  background:
+    radial-gradient(120% 80% at 50% 120%, rgba(255, 87, 34, 0.95) 0%, rgba(183, 28, 28, 0.92) 38%, rgba(62, 12, 0, 0.96) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 171, 64, 0.45),
+    0 10px 28px rgba(183, 28, 28, 0.35),
+    0 0 42px rgba(255, 109, 0, 0.45);
+  animation: fire-card 1.8s ease-in-out infinite;
+}
+
+.important-plaque::before,
+.important-plaque::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -18%;
+  height: 58%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(8px);
+}
+
+.important-plaque::before {
+  background:
+    radial-gradient(ellipse 18% 70% at 12% 100%, #ffecb3 0%, #ff9800 28%, transparent 70%),
+    radial-gradient(ellipse 22% 80% at 38% 110%, #ffe082 0%, #ff5722 32%, transparent 72%),
+    radial-gradient(ellipse 20% 75% at 68% 108%, #fff59d 0%, #ff6d00 30%, transparent 70%),
+    radial-gradient(ellipse 24% 85% at 90% 112%, #ffcc80 0%, #e65100 34%, transparent 74%);
+  animation: fire-lick 0.9s ease-in-out infinite;
+}
+
+.important-plaque::after {
+  background:
+    radial-gradient(ellipse 16% 60% at 24% 100%, #fffde7 0%, #ffab40 34%, transparent 72%),
+    radial-gradient(ellipse 20% 70% at 54% 112%, #ffe0b2 0%, #ff3d00 36%, transparent 74%),
+    radial-gradient(ellipse 18% 62% at 80% 108%, #fff8e1 0%, #ff6f00 32%, transparent 70%);
+  animation: fire-lick 1.15s ease-in-out infinite reverse;
+  opacity: 0.9;
+}
+
+.fire-embers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle, rgba(255, 236, 179, 0.95) 0 1.4px, transparent 2px),
+    radial-gradient(circle, rgba(255, 171, 64, 0.9) 0 1.2px, transparent 2px);
+  background-size: 48px 48px, 72px 72px;
+  background-position: 0 0, 18px 22px;
+  animation: embers 2.4s linear infinite;
+  opacity: 0.55;
+}
+
+.plaque-body {
+  position: relative;
+  z-index: 2;
+}
+
+.plaque-burn-front,
+.plaque-ash,
+.plaque-phoenix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+
+.plaque-burn-front {
+  background:
+    linear-gradient(180deg,
+      transparent 0%,
+      rgba(255, 248, 225, 0.2) 12%,
+      rgba(255, 193, 7, 0.75) 28%,
+      rgba(255, 87, 34, 0.95) 52%,
+      rgba(183, 28, 28, 0.98) 74%,
+      rgba(40, 20, 16, 1) 100%);
+  transform: translateY(108%);
+}
+
+.plaque-ash {
+  background:
+    radial-gradient(circle at 18% 30%, rgba(210, 210, 210, 0.28) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 72% 64%, rgba(170, 170, 170, 0.3) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 44% 78%, rgba(230, 230, 230, 0.22) 0 1px, transparent 2px),
+    linear-gradient(180deg, #5a5550 0%, #3a3632 48%, #2a2724 100%);
+  background-size: 22px 22px, 28px 28px, 18px 18px, auto;
+}
+
+.plaque-phoenix {
+  background:
+    radial-gradient(circle at 50% 60%, rgba(255, 248, 225, 0.95) 0%, rgba(255, 193, 7, 0.7) 22%, rgba(255, 87, 34, 0.45) 48%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+.important-plaque.is-burning {
+  animation: fire-rage 0.35s ease-in-out infinite;
+}
+
+.important-plaque.is-burning::before,
+.important-plaque.is-burning::after {
+  height: 92%;
+  filter: blur(6px);
+  animation-duration: 0.35s;
+}
+
+.important-plaque.is-burning .plaque-burn-front {
+  opacity: 1;
+  animation: burn-front 1.8s ease-in forwards;
+}
+
+.important-plaque.is-burning .plaque-body {
+  animation: char-body 1.8s ease-in forwards;
+}
+
+.important-plaque.is-ash {
+  animation: none;
+  background: linear-gradient(180deg, #4a4642 0%, #2f2c29 100%);
+  box-shadow:
+    0 0 0 1px rgba(180, 180, 180, 0.25),
+    0 8px 20px rgba(0, 0, 0, 0.28);
+  filter: grayscale(1);
+}
+
+.important-plaque.is-ash::before,
+.important-plaque.is-ash::after,
+.important-plaque.is-ash .fire-embers,
+.important-plaque.is-ash .plaque-burn-front {
+  opacity: 0 !important;
+  animation: none;
+}
+
+.important-plaque.is-ash .plaque-ash {
+  opacity: 1;
+  animation: ash-settle 0.45s ease-out;
+  animation-fill-mode: both;
+}
+
+@keyframes ash-settle {
+  0% { transform: translateY(-6px); }
+  100% { transform: none; }
+}
+
+.important-plaque.is-ash .plaque-body {
+  opacity: 0;
+}
+
+.important-plaque.is-reborn {
+  animation: phoenix-glow 1.2s ease-out;
+}
+
+.important-plaque.is-reborn .plaque-phoenix {
+  opacity: 1;
+  animation: phoenix-flash 1.2s ease-out forwards;
+}
+
+.important-plaque.is-reborn .plaque-body {
+  animation: phoenix-rise 1.2s ease-out forwards;
+}
+
+.important-plaque.is-burning .important-link,
+.important-plaque.is-ash .important-link {
+  pointer-events: none;
+}
+
+@keyframes fire-rage {
+  0%, 100% { filter: brightness(1.05) saturate(1.15); }
+  50% { filter: brightness(1.28) saturate(1.4); }
+}
+
+@keyframes burn-front {
+  0% { transform: translateY(108%); opacity: 0.85; }
+  55% { transform: translateY(18%); opacity: 1; }
+  100% { transform: translateY(-8%); opacity: 0.15; }
+}
+
+@keyframes char-body {
+  0% { opacity: 1; filter: none; transform: none; clip-path: inset(0 0 0 0); }
+  35% { filter: brightness(1.35) sepia(0.45) saturate(1.4); clip-path: inset(0 0 8% 0); }
+  70% { filter: grayscale(0.75) brightness(0.55) contrast(1.2); opacity: 0.4; clip-path: inset(0 0 48% 0); }
+  100% { filter: grayscale(1) brightness(0.25); opacity: 0; transform: translateY(8px) scale(0.98); clip-path: inset(0 0 100% 0); }
+}
+
+@keyframes phoenix-flash {
+  0% { opacity: 0; transform: scale(0.4); }
+  35% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes phoenix-rise {
+  0% { opacity: 0; filter: brightness(2) saturate(1.4); transform: scale(0.92); }
+  45% { opacity: 1; filter: brightness(1.35); transform: scale(1.03); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes phoenix-glow {
+  0% {
+    box-shadow:
+      0 0 0 1px rgba(255, 236, 179, 0.2),
+      0 0 10px rgba(255, 87, 34, 0.2);
+  }
+  40% {
+    box-shadow:
+      0 0 0 1px rgba(255, 248, 225, 0.9),
+      0 0 48px rgba(255, 193, 7, 0.85),
+      0 0 80px rgba(255, 87, 34, 0.55);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 171, 64, 0.45),
+      0 10px 28px rgba(183, 28, 28, 0.35),
+      0 0 42px rgba(255, 109, 0, 0.45);
+  }
+}
+
+.important-when,
+.important-discipline,
+.important-meta {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.important-kicker {
+  margin: 0 0 0.35rem;
+  font-size: clamp(0.78rem, 2.4vw, 0.95rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffe082;
+  text-shadow: 0 0 12px rgba(255, 193, 7, 0.85);
+}
+
+.important-plaque.is-live .important-kicker {
+  color: #fff59d;
+  animation: fire-text 1.1s ease-in-out infinite;
+}
+
+.important-when {
+  margin: 0 0 0.55rem;
+  font-size: clamp(0.92rem, 3vw, 1.15rem);
+  font-weight: 600;
+  color: #ffecb3;
+}
+
+.important-discipline {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.15rem, 4.4vw, 1.85rem);
+  line-height: 1.2;
+  font-weight: 800;
+  color: #fffde7;
+  text-shadow:
+    0 0 10px rgba(255, 152, 0, 0.8),
+    0 0 22px rgba(255, 87, 34, 0.55);
+}
+
+.important-meta {
+  margin: 0 0 0.95rem;
+  font-size: clamp(0.88rem, 2.8vw, 1.05rem);
+  color: #ffe0b2;
+}
+
+.important-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(255, 248, 225, 0.95);
+  color: #7f0000 !important;
+  border: 1px solid #ffe082;
+  text-decoration: none;
+  font-weight: 700;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 0 16px rgba(255, 236, 179, 0.45);
+}
+
+.important-link[hidden] {
+  display: none;
+}
+
+@media (hover: hover) {
+  .important-link:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes fire-btn {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
+@keyframes fire-card {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 171, 64, 0.45),
+      0 10px 28px rgba(183, 28, 28, 0.35),
+      0 0 36px rgba(255, 109, 0, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 236, 179, 0.7),
+      0 12px 34px rgba(230, 81, 0, 0.45),
+      0 0 56px rgba(255, 87, 34, 0.7);
+  }
+}
+
+@keyframes fire-lick {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.85; }
+  50% { transform: translateY(-8px) scaleY(1.12); opacity: 1; }
+}
+
+@keyframes embers {
+  0% { transform: translateY(12px); opacity: 0.25; }
+  50% { opacity: 0.7; }
+  100% { transform: translateY(-18px); opacity: 0.2; }
+}
+
+@keyframes fire-text {
+  0%, 100% { text-shadow: 0 0 8px rgba(255, 236, 179, 0.7); }
+  50% { text-shadow: 0 0 18px rgba(255, 87, 34, 1), 0 0 28px rgba(255, 193, 7, 0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls label.control-important,
+  .important-plaque,
+  .important-plaque::before,
+  .important-plaque::after,
+  .fire-embers,
+  .important-plaque.is-live .important-kicker,
+  .important-plaque.is-burning,
+  .important-plaque.is-burning .plaque-burn-front,
+  .important-plaque.is-burning .plaque-body,
+  .important-plaque.is-ash .plaque-ash,
+  .important-plaque.is-reborn,
+  .important-plaque.is-reborn .plaque-phoenix,
+  .important-plaque.is-reborn .plaque-body {
+    animation: none;
+  }
+}
+
 /* Эта неделя: ровно один экран, без прокрутки */
 html[data-view="week"],
 html[data-view="week"] body {
@@ -318,7 +687,7 @@ html[data-view="week"] h3 {
 
 html[data-view="week"] .controls {
   margin: 0.3rem 0 0.4rem;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 html[data-view="week"] .controls label.control-btn {
@@ -357,7 +726,7 @@ html[data-view="week"] .schedule-wrap {
   }
 
   .controls {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .controls label.control-btn {
@@ -444,5 +813,9 @@ html[data-view="week"] .schedule-wrap {
 @media (max-width: 360px) {
   .controls label.control-btn {
     font-size: 0.68rem;
+  }
+
+  .important-plaque {
+    padding: 0.95rem 0.9rem 1.05rem;
   }
 }
